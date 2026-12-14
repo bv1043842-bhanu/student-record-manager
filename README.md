@@ -1,0 +1,12 @@
+# Student Record Manager
+React + Vite, Node.js Vercel Functions, MySQL. Passwords are salted scrypt hashes. Sessions are random opaque tokens in HttpOnly cookies, stored as hashes in MySQL and revoked on logout. CRUD is protected server-side and uses parameterized statements. Demo only: one shared demo account, no registration, no brute-force rate limiting. Use fictional records only.
+
+## Windows / PowerShell
+1. Create a free MySQL database at https://filess.io/ (choose MySQL, not MariaDB or PostgreSQL). Copy its connection details. If supplied, use the correct CA certificate. The backend verifies TLS certificates for remote DBs. Never disable verification.
+2. `Copy-Item .env.example .env.local` then `notepad .env.local`. Replace DATABASE_URL with the real mysql:// URL (percent-encode special characters in the username/password). Set your own ADMIN_USERNAME and a strong unique ADMIN_PASSWORD of 12+ characters. If the provider gives a CA, paste PEM with literal `\n` line breaks into DB_SSL_CA. For local MySQL create an empty database first and use its local connection URL.
+3. `npm.cmd install` then `npm.cmd run setup`. This creates the three tables and seeds/updates the demo user. It invalidates existing sessions for that user. Run it only when setting up or changing credentials.
+4. Open two terminals here: `npm.cmd run api` and `npm.cmd run dev`. Visit http://localhost:5173 and test login, create, edit, delete, logout and refresh. `npm.cmd test` tests security helpers; `npm.cmd run build` builds the frontend.
+5. `vercel` to link/create a Vercel project (Vite; root `.`). In the Vercel dashboard open Settings > Environment Variables, add DATABASE_URL with the remote URL and DB_SSL_CA if needed to Production (and Preview if testing preview). No ADMIN_PASSWORD needed on Vercel. Never prefix database secrets with VITE_.
+6. `vercel --prod` and open the printed production URL in an incognito tab. Verify all functions again. Share the live URL and the demo app credentials privately (not database credentials).
+
+If the provider requires a CA, get its official CA and configure it; do not bypass certificate validation. Free hosting limits and availability can change. The app expects MySQL 8-compatible SQL and the DB user must be allowed to create tables during setup. The records list is limited to the latest 500 records. For a production app add login rate limiting, separate users and authorization, monitoring, backups and pagination.
